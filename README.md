@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🛡️ iam-cyber-security-scanner
+# 🛡️ IAM Cyber Security Scanner
 
 **A cybersecurity static analyzer for AWS IAM policies — catches the permission mistakes behind most cloud breaches before they reach production.**
 
