@@ -1,18 +1,49 @@
 name: ci
 on: [push, pull_request]
+
 jobs:
   test-and-scan:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: pip install pytest
-      - run: pytest -q
-      - name: Scan fixed sample (expected: pass)
-        run: python iam_scanner.py samples/fixed-admin.json
-      - name: Scan vulnerable sample (expected: fail)
+        with:
+          python-version: "3.12"
+
+      - name: Install package and dev dependencies
         run: |
-          if python iam_scanner.py samples/vulnerable-admin.json; then
-            echo "Expected non-zero exit"; exit 1
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run tests with pytest
+        run: python -m pytest -q
+
+      - name: Scan fixed sample and expect exit 0
+        run: python iam_scanner.py samples/fixed-admin.json
+
+      - name: Scan vulnerable sample and expect exit 1
+        run: |
+          set +e
+          python iam_scanner.py samples/vulnerable-admin.json
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "Expected exit code 1, got $code"
+            exit 1
+          fi
+          echo "Correctly exited with 1 (critical findings present)."
+
+      - name: Verify SARIF output is valid JSON
+        run: |
+          python iam_scanner.py samples/vulnerable-admin.json --format sarif > /tmp/out.sarif || true
+          python -c "import json; json.load(open('/tmp/out.sarif')); print('SARIF valid JSON')"
+
+      - name: Verify severity filter shows only critical
+        run: |
+          out=$(python iam_scanner.py samples/vulnerable-admin.json --severity CRITICAL || true)
+          echo "$out"
+          if echo "$out" | grep -q "IAM002"; then
+            echo "Expected only IAM001, but IAM002 was present."
+            exit 1
           fi
