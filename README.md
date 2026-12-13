@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🛡️ iam-cyber-security-scanner
+# ًں›،ï¸ڈ iam-cyber-security-scanner
 
-**A cybersecurity static analyzer for AWS IAM policies — catches the permission mistakes behind most cloud breaches before they reach production.**
+**A cybersecurity static analyzer for AWS IAM policies â€” catches the permission mistakes behind most cloud breaches before they reach production.**
 
 [![PyPI](https://img.shields.io/pypi/v/iam-cyber-security-scanner.svg?style=flat-square&logo=pypi&logoColor=white)](https://pypi.org/project/iam-cyber-security-scanner/)
 [![CI](https://github.com/Eng-MohammadAlShahrour/iam-cyber-security-scanner/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/Eng-MohammadAlShahrour/iam-cyber-security-scanner/actions/workflows/ci.yml)
@@ -14,7 +14,7 @@
 
 ---
 
-## 📖 Table of Contents
+## ًں“– Table of Contents
 
 - [Why this exists](#-why-this-exists)
 - [What it detects](#-what-it-detects)
@@ -26,24 +26,24 @@
 - [Remediation example](#-remediation-example)
 - [Testing](#-testing)
 - [Design decisions](#-design-decisions)
-- [Scope and limitations](#️-scope-and-limitations)
-- [Roadmap](#️-roadmap)
+- [Scope and limitations](#ï¸ڈ-scope-and-limitations)
+- [Roadmap](#ï¸ڈ-roadmap)
 
 ---
 
-## 🔍 Why this exists
+## ًں”چ Why this exists
 
-IAM misconfigurations are the **#1 root cause of cloud data exposure** — not zero-days, not malware. A single wildcard statement, committed by a developer *"just to get it working"*, can sit in production for months.
+IAM misconfigurations are the **#1 root cause of cloud data exposure** â€” not zero-days, not malware. A single wildcard statement, committed by a developer *"just to get it working"*, can sit in production for months.
 
 This tool shifts the check left:
 
-- 🚦 **Scan before merge** — runs in the same CI workflow as unit tests.
-- 🛑 **Fail the build** — CRITICAL and HIGH findings exit with code 1.
-- 🎯 **Focused, not a platform** — four rules, deterministic, no cloud API calls, no credentials.
+- ًںڑ¦ **Scan before merge** â€” runs in the same CI workflow as unit tests.
+- ًں›‘ **Fail the build** â€” CRITICAL and HIGH findings exit with code 1.
+- ًںژ¯ **Focused, not a platform** â€” four rules, deterministic, no cloud API calls, no credentials.
 
 ---
 
-## 🧭 What it detects
+## ًں§­ What it detects
 
 | Rule ID | Rule | Severity | Why it matters |
 |---|---|---|---|
@@ -52,10 +52,10 @@ This tool shifts the check left:
 | IAM003 | dangerous-action-no-condition | HIGH | Sensitive actions without a Condition. |
 | IAM000 | parse-error | ERROR | Malformed policy JSON. |
 
-`Effect: "Deny"` statements are intentionally ignored — a Deny never widens permission.
+`Effect: "Deny"` statements are intentionally ignored â€” a Deny never widens permission.
 
 ---
-## 📦 Install
+## ًں“¦ Install
 
 From PyPI:
 
@@ -74,7 +74,7 @@ Requires Python 3.10+.
 
 ---
 
-## 🚀 Quick start
+## ًںڑ€ Quick start
 
     iam-scan samples/vulnerable-admin.json
 
@@ -83,7 +83,7 @@ Output:
     [CRITICAL] wildcard-action (IAM001) :: samples/vulnerable-admin.json :: Statement 0: Action '*' grants all permissions
     [HIGH] wildcard-resource (IAM002) :: samples/vulnerable-admin.json :: Statement 0: Resource '*' scopes to all resources
 
-Exit code: 1 — CRITICAL/HIGH findings present.
+Exit code: 1 â€” CRITICAL/HIGH findings present.
 
 Clean sample:
 
@@ -93,7 +93,7 @@ Clean sample:
 
 ---
 
-## 🛠 Usage
+## ًں›  Usage
 
     iam-scan <path> [--format {text,json,sarif}] [--severity {INFO,LOW,MEDIUM,HIGH,CRITICAL}] [--version]
 
@@ -119,7 +119,7 @@ Clean sample:
 
 ---
 
-## 🚪 Exit codes
+## ًںڑھ Exit codes
 
 | Code | Meaning |
 |---|---|
@@ -127,10 +127,10 @@ Clean sample:
 | 1 | At least one CRITICAL or HIGH finding |
 | 2 | Invalid CLI usage |
 
-Exit code 1 on CRITICAL/HIGH is the whole point — if a tool cannot fail a build, it cannot gate a merge.
+Exit code 1 on CRITICAL/HIGH is the whole point â€” if a tool cannot fail a build, it cannot gate a merge.
 
 ---
-## 🔐 GitHub Code Scanning
+## ًں”گ GitHub Code Scanning
 
 SARIF findings are automatically uploaded to **GitHub Code Scanning** on every push and pull request.
 
@@ -161,13 +161,13 @@ The samples/vulnerable-admin.json file is intentionally vulnerable and exists on
 
 ---
 
-## 🧪 Remediation example
+## ًں§ھ Remediation example
 
-Before — samples/vulnerable-admin.json:
+Before â€” samples/vulnerable-admin.json:
 
     { "Effect": "Allow", "Action": "*", "Resource": "*" }
 
-After — samples/fixed-admin.json:
+After â€” samples/fixed-admin.json:
 
     {
       "Effect": "Allow",
@@ -179,13 +179,13 @@ Scanner output for the fixed policy: no findings.
 
 The change is exactly the least-privilege shift:
 
-1. Scope down the action — * → s3:GetObject, s3:ListBucket
-2. Scope down the resource — * → specific bucket ARN
+1. Scope down the action â€” * â†’ s3:GetObject, s3:ListBucket
+2. Scope down the resource â€” * â†’ specific bucket ARN
 3. Guard sensitive actions with a Condition (MFA)
 
 ---
 
-## ✅ Testing
+## âœ… Testing
 
     pytest -q
 
@@ -193,7 +193,7 @@ The change is exactly the least-privilege shift:
 
 | Test | What it asserts |
 |---|---|
-| test_wildcard_action_and_resource | Action "*" and Resource "*" both produce findings |
+| test_wildcard_action_and_resource | `Action: "*"` and `Resource: "*"` both produce findings |
 | test_scoped_policy_clean | Scoped policy returns empty list |
 | test_deny_statement_ignored | Effect "Deny" never produces a finding |
 | test_dangerous_action_without_condition | iam:CreateAccessKey without Condition is flagged |
@@ -203,14 +203,14 @@ The change is exactly the least-privilege shift:
 | test_sarif_empty | Empty findings produce valid SARIF |
 
 ---
-## 🧠 Design decisions
+## ًں§  Design decisions
 
 **Why static analysis of JSON, not a live API call?**
 
 - No credentials needed
 - Runs before deployment
 - Deterministic and fast
-- Catches what people commit — the vulnerability lives in the diff
+- Catches what people commit â€” the vulnerability lives in the diff
 
 This is a triage layer, not a replacement for IAM Access Analyzer or a full CSPM.
 
@@ -228,13 +228,13 @@ These four cover the mistakes that appear in real code reviews. The tool is deli
 
 ---
 
-## ⚖️ Scope and limitations
+## âڑ–ï¸ڈ Scope and limitations
 
 **What it does:**
 
 - Static analysis of AWS IAM policy JSON
 - Flags four rule violations with stable IDs
-- Exits 1 on CRITICAL/HIGH — usable as CI gate
+- Exits 1 on CRITICAL/HIGH â€” usable as CI gate
 - Emits text, json, or sarif output
 
 **What it does NOT do:**
@@ -247,14 +247,14 @@ These four cover the mistakes that appear in real code reviews. The tool is deli
 
 ---
 
-## 🗺 Roadmap
+## ًں—؛ Roadmap
 
 ### Shipped
 
-- [x] wildcard-action rule (CRITICAL) — IAM001
-- [x] wildcard-resource rule (HIGH) — IAM002
-- [x] dangerous-action-no-condition rule (HIGH) — IAM003
-- [x] parse-error rule (ERROR) — IAM000
+- [x] wildcard-action rule (CRITICAL) â€” IAM001
+- [x] wildcard-resource rule (HIGH) â€” IAM002
+- [x] dangerous-action-no-condition rule (HIGH) â€” IAM003
+- [x] parse-error rule (ERROR) â€” IAM000
 - [x] Text, JSON, and SARIF output
 - [x] --severity filter
 - [x] Exit-code contract (0/1/2)
@@ -270,12 +270,12 @@ These four cover the mistakes that appear in real code reviews. The tool is deli
 
 ### Under consideration
 
-- [ ] NotAction / NotResource support — requires full semantic evaluation; deferred to avoid false positives
-- [ ] VS Code extension — out of scope; a .vscode/tasks.json example is a lighter alternative
+- [ ] NotAction / NotResource support â€” requires full semantic evaluation; deferred to avoid false positives
+- [ ] VS Code extension â€” out of scope; a .vscode/tasks.json example is a lighter alternative
 
 ---
 
-## 🙏 Contributing
+## ًں™ڈ Contributing
 
 Contributions are welcome. Open an issue first to discuss what you would like to change.
 
@@ -287,8 +287,8 @@ Contributions are welcome. Open an issue first to discuss what you would like to
 
 ---
 
-## 📄 License
+## ًں“„ License
 
-**MIT © 2026 Mohammad Al-Shahrour**
+**MIT آ© 2026 Mohammad Al-Shahrour**
 
-Built as a focused, testable security tool — deliberately small, deliberately honest about its scope.
+Built as a focused, testable security tool â€” deliberately small, deliberately honest about its scope.
