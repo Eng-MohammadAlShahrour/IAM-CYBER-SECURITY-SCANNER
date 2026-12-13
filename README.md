@@ -20,12 +20,12 @@ Most security review happens **after** the policy is already deployed. This tool
 
 | Rule | Severity | Why it matters |
 |---|---|---|
-| wildcard-action | CRITICAL | Action "*" grants every permission. One compromised credential = full account takeover. |
-| wildcard-resource | HIGH | Resource "*" applies the statement to every resource in the account, breaking least privilege. |
-| dangerous-action-no-condition | HIGH | Sensitive actions (iam:CreateAccessKey, sts:AssumeRole, s3:*, kms:*, ec2:*) granted without a Condition (e.g. MFA required). |
-| parse-error | ERROR | Malformed policy JSON. |
+| `wildcard-action` | CRITICAL | `Action: "*"` grants every permission. One compromised credential = full account takeover. |
+| `wildcard-resource` | HIGH | `Resource: "*"` applies the statement to every resource in the account, breaking least privilege. |
+| `dangerous-action-no-condition` | HIGH | Sensitive actions (`iam:CreateAccessKey`, `sts:AssumeRole`, `s3:*`, `kms:*`, `ec2:*`) granted without a `Condition` (e.g. MFA required). |
+| `parse-error` | ERROR | Malformed policy JSON. |
 
-Effect: Deny statements are intentionally ignored — a Deny never widens permission.
+`Effect: Deny` statements are intentionally ignored — a Deny never widens permission.
 
 ## Quick start
 
@@ -70,18 +70,18 @@ Exit code: 1.
 
 | Test | What it asserts |
 |---|---|
-| test_wildcard_action_and_resource | Action "*" and Resource "*" both produce findings. |
-| test_scoped_policy_clean | A correctly scoped policy returns an empty list. |
-| test_deny_statement_ignored | Effect "Deny" never produces a finding. |
-| test_dangerous_action_without_condition | iam:CreateAccessKey without Condition is flagged. |
+| `test_wildcard_action_and_resource` | `Action: "*"` and `Resource: "*"` both produce findings. |
+| `test_scoped_policy_clean` | A correctly scoped policy returns an empty list. |
+| `test_deny_statement_ignored` | `Effect: "Deny"` never produces a finding. |
+| `test_dangerous_action_without_condition` | `iam:CreateAccessKey` without `Condition` is flagged. |
 
 ## Remediation example
 
-Before — samples/vulnerable-admin.json:
+Before — `samples/vulnerable-admin.json`:
 
     { "Effect": "Allow", "Action": "*", "Resource": "*" }
 
-After — samples/fixed-admin.json:
+After — `samples/fixed-admin.json`:
 
     {
       "Effect": "Allow",
@@ -99,7 +99,7 @@ No credentials needed, runs before deployment, deterministic, fast. This is a tr
 **Why exit code 1 on CRITICAL/HIGH?**
 If the tool cannot fail a build, it cannot gate a merge.
 
-**Why Effect: Deny is ignored?**
+**Why `Effect: Deny` is ignored?**
 A Deny statement can only remove permissions, never add them. Flagging it would produce false positives.
 
 **Why only 4 rules?**
@@ -109,7 +109,7 @@ These four cover the mistakes that appear in real code reviews. The tool is deli
 
 **What it does:** static analysis of AWS IAM policy JSON (files or directories), flags four rule violations with severity levels, exits 1 on CRITICAL/HIGH.
 
-**What it does NOT do:** does not call cloud APIs, does not need credentials, does not evaluate NotAction/NotResource/Principal/SCPs, does not replace IAM Access Analyzer or a full CSPM.
+**What it does NOT do:** does not call cloud APIs, does not need credentials, does not evaluate `NotAction` / `NotResource` / `Principal` / SCPs, does not replace IAM Access Analyzer or a full CSPM.
 
 ## Roadmap
 
