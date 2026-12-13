@@ -1,0 +1,18 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pytest
+      - run: pytest -q
+      - name: Scan fixed sample (expected: pass)
+        run: python iam_scanner.py samples/fixed-admin.json
+      - name: Scan vulnerable sample (expected: fail)
+        run: |
+          if python iam_scanner.py samples/vulnerable-admin.json; then
+            echo "Expected non-zero exit"; exit 1
+          fi
